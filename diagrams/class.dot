@@ -1,0 +1,19 @@
+digraph classes {
+  graph [rankdir=TB, fontname="Helvetica", dpi=220, nodesep=0.6, ranksep=0.9, label="Практическая работа №13. Диаграмма классов (вариант 3)", labelloc=t, fontsize=18];
+  node  [fontname="Helvetica", fontsize=12, shape=record, style=filled, fillcolor="#EEF3FB", color="#3b5b92"];
+  edge  [fontname="Helvetica", fontsize=12];
+
+  Booking [label="{«record»\nBooking|+ id : String\l+ roomId : String\l+ start : LocalDateTime\l+ end : LocalDateTime\l|+ duration() : Duration\l}"];
+  Repo [label="{BookingRepository|- data : List\<Booking\>\l|+ save(b : Booking) : void\l+ findByRoom(r : String) : List\<Booking\>\l+ size() : int\l}"];
+  Service [label="{BookingService|~ MIN_DURATION : Duration = 15 мин\l~ MAX_DURATION : Duration = 8 ч\l~ BUFFER : Duration = 10 мин  «вар. 3, А»\l- repo : BookingRepository\l|+ book(id, room, start, end, now) : Booking\l+ isAvailable(room, start, end) : boolean\l~ overlaps(b, start, end) : boolean\l~ violatesBuffer(b, start, end) : boolean  «А»\l+ addLongestBooking(room) : Optional\<Booking\>  «Б»\l- validateInterval(start, end, now) : void\l- requireNotNull(values...) : void\l}", fillcolor="#E3F4E1", color="#2e7d32"];
+  Runner [label="{CsvRunner|- service : BookingService\l- now : LocalDateTime\l|+ run(file : Path) : Result\l}"];
+  Main [label="{Main||+ main(args : String[]) : void\l}"];
+  Self [label="{SelfCheck||+ main(args : String[]) : void\l~ baseChecks() : void\l~ partAChecks() : void\l~ partBChecks() : void\l}"];
+
+  Service -> Repo [arrowtail=odiamond, dir=back, arrowhead=none, label="1", headlabel="", taillabel=""];
+  Repo -> Booking [arrowtail=odiamond, dir=back, arrowhead=none, label="0..*"];
+  Service -> Booking [style=dashed, arrowhead=open, label="создаёт"];
+  Runner -> Service [style=dashed, arrowhead=open, label="использует"];
+  Main -> Runner [style=dashed, arrowhead=open, label="создаёт"];
+  Self -> Service [style=dashed, arrowhead=open, label="проверяет"];
+}

@@ -1,0 +1,37 @@
+digraph activity {
+  graph [rankdir=TB, fontname="Helvetica", dpi=220, nodesep=0.5, ranksep=0.45, label="Практическая работа №13. Activity-диаграмма BookingService.book (вариант 3)", labelloc=t, fontsize=18];
+  node  [fontname="Helvetica", fontsize=13, style=filled, fillcolor="#EEF3FB", color="#3b5b92"];
+  edge  [fontname="Helvetica", fontsize=12];
+
+  start [label="Начало", shape=circle, fillcolor="#222222", fontcolor=white, width=0.6];
+  n1 [label="Получить комнату, интервал и now", shape=parallelogram];
+  n2 [label="Проверить границы времени (validateInterval):\nR1: end > start\nR2: 15 мин ≤ длительность ≤ 8 ч\nR5: start ≥ now", shape=box, style="rounded,filled", fillcolor="#E3F4E1", color="#2e7d32"];
+  e1 [label="IllegalArgumentException\nR1 / R2 / R5", shape=box, style="rounded,filled", fillcolor="#FBE3E3", color="#b71c1c"];
+  n3 [label="Найти существующие бронирования комнаты\n(repo.findByRoom)", shape=box, style=rounded];
+  n3a [label="Есть следующее\nбронирование?", shape=diamond, fillcolor="#FFF6D6", color="#b08900"];
+  n4 [label="Проверить пересечение:\noverlaps(b, start, end)\nstart < b.end && b.start < end (R3, R4)", shape=box, style=rounded];
+  n5 [label="Есть конфликт?", shape=diamond, fillcolor="#FFF6D6", color="#b08900"];
+  nb [label="Проверить буфер 10 мин (часть А):\nviolatesBuffer(b, start, end)", shape=box, style="rounded,filled", fillcolor="#E3F4E1", color="#2e7d32"];
+  nb5 [label="Зазор меньше буфера?", shape=diamond, fillcolor="#FFF6D6", color="#b08900"];
+  n7 [label="Вернуть конфликт:\nIllegalArgumentException\n«R3: room is not available»", shape=box, style="rounded,filled", fillcolor="#FBE3E3", color="#b71c1c"];
+  n6 [label="Создать Booking и сохранить\n(repo.save)", shape=box, style=rounded];
+  partB [label="Часть Б (отдельный вызов):\naddLongestBooking(room) –\nпоиск брони с max duration()\n→ Optional<Booking>", shape=box, style="rounded,dashed,filled", fillcolor="#E3F4E1", color="#2e7d32"];
+  end [label="Завершение", shape=doublecircle, fillcolor="#222222", fontcolor=white, width=1.1];
+
+  start -> n1 -> n2;
+  n2 -> e1 [label="нарушено"];
+  e1 -> end;
+  n2 -> n3 [label="ок"];
+  n3 -> n3a;
+  n3a -> n4 [label="да"];
+  n4 -> n5;
+  n5 -> n7 [label="да"];
+  n5 -> nb [label="нет"];
+  nb -> nb5;
+  nb5 -> n7 [label="да"];
+  nb5 -> n3a [label="нет (back-edge:\nследующее)", constraint=false, color="#3b5b92"];
+  n3a -> n6 [label="нет\n(все проверены)"];
+  n7 -> end;
+  n6 -> end;
+  n6 -> partB [style=dashed, arrowhead=open, label="независимо"];
+}
